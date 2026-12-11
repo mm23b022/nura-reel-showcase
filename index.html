@@ -1,0 +1,1509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viral Reel Studio — AI Character & Video Producer</title>
+  <style>
+    :root {
+      --bg: #070d0b;
+      --panel: #0e1714;
+      --panel-2: #13201b;
+      --border: #1f332b;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #16a34a;
+      --lime: #84cc16;
+      --amber: #facc15;
+      --coral: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 14px; flex-wrap: wrap;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-badge { background: linear-gradient(135deg, var(--green), var(--lime)); color: #070d0b; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-size: 13px; letter-spacing: 0.06em; }
+    .logo h1 { font-size: 18px; font-weight: 700; }
+
+    .director-bar {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.14), rgba(132, 204, 22, 0.06));
+      border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .director-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+    .director-row input[type="text"] {
+      flex: 1; min-width: 240px; font-size: 14px; padding: 11px 14px;
+      background: #08110e; border: 1px solid rgba(132, 204, 22, 0.45); border-radius: 10px; color: var(--ink);
+    }
+    .followup-row { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+    .followup-row input[type="text"] {
+      flex: 1; min-width: 240px; font-size: 13px; padding: 9px 14px;
+      background: #08110e; border: 1px solid rgba(250, 204, 21, 0.4); border-radius: 10px; color: var(--ink);
+    }
+
+    .layout { flex: 1; display: grid; grid-template-columns: 1fr 370px; min-height: 0; }
+    @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+    .main-col { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border); }
+    .tabs { display: flex; gap: 6px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .tab-btn { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 8px 15px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .tab-btn:hover { color: var(--ink); background: var(--panel-2); }
+    .tab-btn.active { background: rgba(132, 204, 22, 0.14); color: var(--lime); border-color: rgba(132, 204, 22, 0.45); }
+    .tab-body { padding: 20px; overflow-y: auto; flex: 1; display: none; flex-direction: column; gap: 16px; }
+    .tab-body.active { display: flex; }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card-head h2 { font-size: 16px; font-weight: 700; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 760px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--ink);
+      border-radius: 9px; padding: 9px 12px; font-family: inherit; font-size: 13px; width: 100%;
+    }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.45; }
+    input[type="color"] { width: 44px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2); cursor: pointer; padding: 2px; }
+    .btn {
+      background: var(--panel-2); color: var(--ink); border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--lime); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--green), var(--lime)); color: #070d0b; border-color: transparent; font-weight: 800; }
+    .btn-amber { background: rgba(250, 204, 21, 0.14); color: var(--amber); border-color: rgba(250, 204, 21, 0.45); }
+    .btn-danger { color: var(--coral); border-color: rgba(251, 113, 133, 0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .dropzone { border: 2px dashed var(--border); border-radius: 12px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; background: rgba(255,255,255,0.015); }
+    .dropzone:hover, .dropzone.drag { border-color: var(--lime); background: rgba(132,204,22,0.05); color: var(--ink); }
+
+    .ref-item { background: var(--panel-2); border: 2px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .ref-item.active-ref { border-color: var(--lime); box-shadow: 0 0 0 2px rgba(132,204,22,0.22); }
+    .ref-item img { width: 100%; aspect-ratio: 9 / 16; max-height: 250px; background: #000; object-fit: cover; display: block; }
+    .ref-meta { padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .ref-title { font-weight: 700; color: var(--ink); word-break: break-all; font-size: 12px; }
+
+    .scene-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .scene-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .pill-tag { font-family: Consolas, monospace; font-size: 11px; background: rgba(132,204,22,0.14); color: var(--lime); border: 1px solid rgba(132,204,22,0.35); padding: 3px 9px; border-radius: 999px; }
+    .word-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow-y: auto; }
+    .word-chip { font-size: 12px; background: var(--panel-2); border: 1px solid var(--border); padding: 4px 8px; border-radius: 7px; }
+    .word-chip span { color: var(--lime); font-family: Consolas, monospace; font-size: 11px; margin-left: 4px; }
+
+    .preview-col { background: var(--panel); padding: 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .phone-frame { position: relative; width: 270px; aspect-ratio: 9 / 16; border-radius: 26px; border: 3px solid #263d34; background: #000; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    .phone-frame video, .phone-frame canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .job-box { width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .bar-track { height: 7px; background: #070d0b; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--lime)); transition: width 0.2s; }
+    .log-box { font-family: Consolas, monospace; font-size: 11px; color: var(--muted); background: #060b09; border-radius: 8px; padding: 8px; max-height: 165px; overflow-y: auto; white-space: pre-wrap; }
+    .export-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; flex-wrap: wrap; }
+    .color-chip { display: flex; align-items: center; gap: 8px; background: var(--panel-2); padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); }
+    pre.md-view { background: #060b09; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-family: Consolas, monospace; font-size: 12px; color: #cbd5e1; max-height: 170px; overflow-y: auto; white-space: pre-wrap; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .broll-thumb { width: 54px; height: 96px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-badge">VIRAL REEL STUDIO</div>
+      <h1 id="hdr-title">NURA — AI Character &amp; Video Producer</h1>
+    </div>
+    <div class="row">
+      <button class="btn btn-sm btn-amber" id="keys-btn" onclick="openKeysModal()">🔑 API Keys: Free Mode</button>
+      <button class="btn btn-sm" onclick="newProjectPrompt()">+ Reset to Elephant Demo</button>
+    </div>
+  </header>
+
+  <!-- ONE-PROMPT AUTONOMOUS AI DIRECTOR + FOLLOW-UP REVISION BAR -->
+  <section class="director-bar">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div>
+        <strong style="font-size:14px;color:var(--lime);">✨ One-Prompt Autonomous AI Director</strong>
+        <span class="sub" style="margin-left:8px;">Generates a Reference Image → turns it into a real animated AI Character Video (`Gemini Omni 1.2 Flash`) or Hybrid Motion Reel — then refine anything with Follow-Up Prompts.</span>
+      </div>
+    </div>
+    <div class="director-row">
+      <input type="text" id="magic-prompt" value="An adorable 3D-animated Indian elephant auto driver in a green Nura uniform happily picking up Chennai commuters in the rain, speaking warmly in Tamil about zero cancellations and safe rides, dropping them safely at Marina sunset, promoting Nura Mobility." placeholder="Describe your character, story, language (Tamil/English), and offer..." />
+      <select id="director-mode" style="width:270px;">
+        <option value="omni">🎬 AI Video + Speaking Character (Omni 1.2)</option>
+        <option value="omni20">🎬 AI Extended 20s Character Video (2-Turn)</option>
+        <option value="hybrid">🎨 Hybrid AI B-Roll + Motion Graphics</option>
+      </select>
+      <button class="btn btn-primary" id="magic-btn" onclick="runAutonomousPipeline()">✨ Generate Everything from Prompt</button>
+    </div>
+    <div class="followup-row">
+      <input type="text" id="followup-prompt" placeholder="💬 Follow-up fix (e.g. 'Make the elephant wear sunglasses', 'Make the Tamil voice warmer & slower', 'Add a golden sunset background')..." />
+      <button class="btn btn-amber" id="followup-btn" onclick="applyFollowupPrompt()">💬 Apply Follow-Up Fix</button>
+    </div>
+    <div class="row" style="font-size:12px;color:#cbd5e1;">
+      <label style="flex-direction:row;align-items:center;gap:6px;color:#cbd5e1;"><input type="checkbox" id="opt-use-active-ref" /> Use Selected Reference Image Instead of Generating New Pic</label>
+      <label style="flex-direction:row;align-items:center;gap:6px;color:#cbd5e1;"><input type="checkbox" id="opt-sfx" checked /> 120 BPM Beat &amp; SFX (Hybrid Mode)</label>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="main-col">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="refs" onclick="switchTab('refs')">1. Reference Images</button>
+        <button class="tab-btn" data-tab="voice" onclick="switchTab('voice')">2. Tamil &amp; English Voiceover</button>
+        <button class="tab-btn" data-tab="content" onclick="switchTab('content')">3. AI Scenes &amp; Script</button>
+        <button class="tab-btn" data-tab="render" onclick="switchTab('render')">4. Render &amp; Exports</button>
+      </div>
+
+      <!-- TAB 1: REFERENCE IMAGES -->
+      <div id="tab-refs" class="tab-body active">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Reference Images (Character &amp; Style Anchors)</h2>
+              <div class="sub">Upload reference images or generate one from a prompt. The active image guides `Gemini Omni 1.2` video &amp; character consistency.</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" id="gen-ref-btn" onclick="generateReferenceImageFromPrompt()">🎨 Generate Reference Pic from Prompt</button>
+              <button class="btn btn-sm" onclick="analyzeStyle()">Analyze Palette</button>
+            </div>
+          </div>
+          <div class="dropzone" id="ref-drop" onclick="document.getElementById('ref-file').click()">
+            Drop `.jpg` / `.png` / `.webp` reference images here, or <b>click to upload</b>
+            <input id="ref-file" type="file" accept="image/*" multiple style="display:none" onchange="uploadRefImages(this.files)" />
+          </div>
+          <div class="grid-4" id="refs-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Brand Colors &amp; Master Style Sheet</h2></div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="applyPreset('nura')">Nura EV Green</button>
+              <button class="btn btn-sm" onclick="applyPreset('neon')">Cyber Neon</button>
+              <button class="btn btn-sm" onclick="applyPreset('amber')">Chennai Amber</button>
+            </div>
+          </div>
+          <div class="row" id="color-pickers"></div>
+          <pre class="md-view" id="style-md-view"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 2: VOICEOVER & AUDIO -->
+      <div id="tab-voice" class="tab-body">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Active Voiceover</h2>
+              <div class="sub" id="vo-meta">Loaded voiceover</div>
+            </div>
+            <audio id="vo-player" controls style="height:36px"></audio>
+          </div>
+          <div class="dropzone" id="vo-drop" onclick="document.getElementById('vo-file').click()">
+            Upload custom voiceover (`.mp3`, `.wav`, `.m4a`) &amp; run Whisper timestamps
+            <input id="vo-file" type="file" accept="audio/*" style="display:none" onchange="uploadVoiceover(this.files)" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Natural Tamil &amp; English Voiceover (Gemini 3.8 TTS / ElevenLabs / Edge)</h2>
+              <div class="sub">For fluent, natural Tamil pronunciation, choose <b>Gemini 3.8 Flash TTS</b> (`gemini:Kore` / `gemini:Puck`) or <b>ElevenLabs</b>!</div>
+            </div>
+            <div class="row">
+              <button class="btn" id="vo-preview-btn" onclick="previewVoice()">Preview Selected Voice</button>
+              <button class="btn btn-primary" id="vo-gen-btn" onclick="generateVoiceover()">Generate Voiceover &amp; Timestamps</button>
+            </div>
+          </div>
+          <div class="row" id="vo-sample-wrap" style="display:none;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+            <span class="pill-tag" id="vo-sample-label">Voice Sample</span>
+            <audio id="vo-sample-player" controls style="height:34px;flex:1;"></audio>
+          </div>
+          <div class="grid-2">
+            <label>Voice Model <select id="vo-voice"></select></label>
+            <label>Voice Style / Pace
+              <input type="text" id="vo-style" value="warm, natural Chennai Tamil & Indian English storytelling tone, clear pronunciation" placeholder="Style hint for Gemini 3.8 TTS" />
+            </label>
+          </div>
+          <label>Spoken Script <textarea id="vo-script" rows="5" oninput="STATE.config.script=this.value;saveLocalState()"></textarea></label>
+          <div>
+            <div class="sub" style="margin-bottom:8px;">Word-Level Timestamps (<span id="word-count">0</span> words)</div>
+            <div class="word-chips" id="word-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: AI SCENES & SCRIPT -->
+      <div id="tab-content" class="tab-body">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Brand, Omni Video Direction &amp; Prompt</h2>
+              <div class="sub">Auto-generated from your prompt, or tweak and re-render.</div>
+            </div>
+            <button class="btn btn-primary" id="plan-btn" onclick="autoPlanScenes()">Re-Plan Scenes &amp; Omni Prompts</button>
+          </div>
+          <div class="grid-3">
+            <label>Brand <input type="text" id="cfg-brand" oninput="collectConfig();renderHeader()" /></label>
+            <label>City <input type="text" id="cfg-city" oninput="collectConfig()" /></label>
+            <label>Corner Tag <input type="text" id="cfg-bug" oninput="collectConfig()" /></label>
+          </div>
+          <label>Omni Character Video Prompt (used when turning Reference Image → AI Video)
+            <textarea id="cfg-omni-prompt" rows="2" oninput="STATE.config.omniVideoPrompt=this.value;saveLocalState()"></textarea>
+          </label>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);"><input type="checkbox" id="cfg-captions" checked onchange="collectConfig()" /> Kinetic Word Captions (Hybrid Mode)</label>
+            <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);"><input type="checkbox" id="cfg-bgm" checked onchange="collectConfig()" /> 120 BPM Beat &amp; SFX (Hybrid Mode)</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Timeline Scenes (<span id="scene-count">0</span>)</h2></div>
+            <div class="row">
+              <button class="btn btn-sm" id="broll-all-btn" onclick="generateAllBroll()">Generate AI B-Roll for All Scenes</button>
+              <button class="btn btn-sm" onclick="addScene()">+ Add Scene</button>
+            </div>
+          </div>
+          <div id="scenes-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: RENDER & EXPORTS -->
+      <div id="tab-render" class="tab-body">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Live Stage &amp; Export Controls</h2>
+              <div class="sub">Generate real AI Video (`Omni 1.2 Flash`) directly from your Active Reference Image, or render Hybrid Canvas Reel.</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label>Output File Name <input type="text" id="out-name" value="nura_ai_reel" /></label>
+            <label>Hybrid Canvas Resolution
+              <select id="out-res">
+                <option value="720x1280" selected>720×1280 (Fast Zero-Lag 9:16)</option>
+                <option value="1080x1920">1080×1920 (Full HD 9:16)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" onclick="generateOmniFromActiveRef(false)">🎬 Generate AI Video from Active Ref Image</button>
+            <button class="btn" id="live-btn" onclick="toggleLivePreview()">▶ Play Hybrid Stage Preview</button>
+            <button class="btn" id="render-btn" onclick="renderBrowserReel()">Render Hybrid Video</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Exported &amp; Example Reels</h2></div>
+          <div id="exports-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="preview-col">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:14px;">9:16 Preview Player</strong>
+        <span class="pill-tag" id="preview-label">elephant_nura_reel.mp4</span>
+      </div>
+      <div class="phone-frame">
+        <video id="preview-video" src="./media/elephant_nura_reel.mp4" controls playsinline preload="metadata"></video>
+        <canvas id="stage-canvas" width="1080" height="1920" style="display:none;"></canvas>
+      </div>
+      <div class="job-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="job-step">Gaja Anna Example Ready</strong>
+          <span id="job-pct" style="color:var(--lime);font-family:Consolas,monospace;">Ready</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="job-bar"></div></div>
+        <div class="log-box" id="job-logs">Press Play on the 21.5s Elephant Auto Driver Nura example Reel above, or enter any prompt in the AI Director!</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- API KEYS MODAL -->
+  <div class="modal-backdrop" id="keys-modal">
+    <div class="modal">
+      <div class="card-head">
+        <h2>🔑 Optional User API Keys</h2>
+        <button class="btn btn-sm" onclick="closeKeysModal()">✕</button>
+      </div>
+      <div class="sub">Saved only in browser <code>localStorage</code>. Gemini unlocks <b>Omni 1.2 AI Video</b>, <b>Nano Banana Reference Images</b>, <b>Gemini 3.8 Expressive Tamil TTS</b>, and <b>Follow-Up Edits</b>.</div>
+      <label>Google Gemini API Key <input type="password" id="key-gemini" placeholder="AIza..." /></label>
+      <label>OpenAI API Key <input type="password" id="key-openai" placeholder="sk-..." /></label>
+      <label>ElevenLabs API Key <input type="password" id="key-eleven" placeholder="sk_..." /></label>
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn btn-danger btn-sm" onclick="clearApiKeys()">Clear Keys</button>
+        <div class="row">
+          <button class="btn" onclick="closeKeysModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveApiKeys()">Save Keys Locally</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ANIM_CODE = `ctx.save(); for(let i=0;i<10;i++){const a=(i/10)*Math.PI*2+t*0.5;ctx.fillStyle=i%2?c.auto_amber:c.neon_lime;ctx.globalAlpha=0.22;ctx.beginPath();ctx.arc(W/2+Math.cos(a)*280,H*0.48+Math.sin(a)*320,8,0,Math.PI*2);ctx.fill();} ctx.restore();`;
+
+    const DEFAULT_STATE = {
+      config: {
+        brand: "NURA",
+        city: "Chennai",
+        brand_bug: "NURA • GAJA ANNA EV",
+        prompt: "An adorable 3D-animated Indian elephant auto driver in a green Nura uniform happily picking up Chennai commuters in the rain, dropping them safely at Marina sunset, promoting Nura Mobility.",
+        omniVideoPrompt: "Pixar-style 3D animation of the cheerful Indian elephant auto driver in his green Nura uniform smiling and driving his green-and-yellow electric auto smoothly along a palm-lined Chennai road, friendly talking gesture with his trunk as happy passengers ride safely inside, golden evening light, upbeat ambient city street audio and warm spoken narration.",
+        omniExtendPrompt: "The elephant auto driver arrives smoothly at the bright Chennai destination gate at sunset, waves goodbye cheerfully with his trunk while the happy passengers step out safely and smile, warm triumphant chime.",
+        voice: "gemini:Kore",
+        voiceStyle: "warm, natural Chennai Tamil & Indian English storytelling tone, clear pronunciation",
+        rate: "+6%",
+        show_captions: true,
+        include_bgm: true,
+        colors: { asphalt_dark: "#0A110E", forest_deep: "#064E3B", nura_green: "#16A34A", neon_lime: "#84CC16", auto_amber: "#FACC15", mint_surface: "#ECFDF5" },
+        script: [
+          "Vanakkam Chennai! Tired of auto cancellations in the rain?",
+          "Hop in with Gaja Anna on Nura Electric Auto!",
+          "Zero haggling, dual dashcams, and smooth silent rides.",
+          "Office, school, or home — I'll drop you safe and on time.",
+          "Download Nura Mobility, and ride happy today!"
+        ].join("\n"),
+        scenes: [
+          { type: "hook", theme: "dark", duration: 4.7, kicker: "GAJA ANNA • NURA EV", headline: "VANAKKAM\nCHENNAI!", subtext: "No more rain cancellations", brollUrl: "./media/01_gaja_anna_ev_driver.jpg", visualPrompt: "Friendly 3D elephant auto driver in green Nura uniform", animCode: DEFAULT_ANIM_CODE },
+          { type: "pain", theme: "dark", duration: 3.85, kicker: "RAIN OR PEAK HOUR", headline: "HOP IN WITH GAJA ANNA!", items: [{ title: "ZERO DROPS", sub: "Umbrella pickup in rain", tag: "SAFE" }, { title: "NO HAGGLING", sub: "Upfront fixed fare", tag: "FIXED" }], brollUrl: "./media/02_rainy_umbrella_pickup.jpg", visualPrompt: "Elephant driver holding umbrella for passengers in Chennai rain", animCode: DEFAULT_ANIM_CODE },
+          { type: "proof", theme: "forest", duration: 6.25, kicker: "SMOOTH SILENT EV", headline: "SAFE RIDE", items: [{ metric: "0%", title: "Haggling", sub: "Upfront app fares" }, { metric: "24×7", title: "Dual Dashcams", sub: "Inside & outside safety" }], brollUrl: "./media/03_marina_dashcam_ride.jpg", visualPrompt: "Electric auto gliding beside Marina Beach at twilight", animCode: DEFAULT_ANIM_CODE },
+          { type: "cta", theme: "emerald", duration: 6.7, kicker: "ARRIVED SAFE & ON TIME ✓", headline: "NURA\nMOBILITY", badge: "RIDE HAPPY TODAY", subtext: "Download on Google Play & App Store", brollUrl: "./media/04_safe_dropoff_sunset.jpg", visualPrompt: "Elephant auto driver waving goodbye at sunset dropoff", animCode: DEFAULT_ANIM_CODE },
+        ],
+      },
+      reference_images: [
+        { name: "01_gaja_anna_ev_driver.jpg", url: "./media/01_gaja_anna_ev_driver.jpg", width: 1080, height: 1920 },
+        { name: "02_rainy_umbrella_pickup.jpg", url: "./media/02_rainy_umbrella_pickup.jpg", width: 1080, height: 1920 },
+        { name: "03_marina_dashcam_ride.jpg", url: "./media/03_marina_dashcam_ride.jpg", width: 1080, height: 1920 },
+        { name: "04_safe_dropoff_sunset.jpg", url: "./media/04_safe_dropoff_sunset.jpg", width: 1080, height: 1920 },
+      ],
+      activeRefIndex: 0,
+      lastOmniInteractionId: null,
+      voiceoverUrl: "./media/voiceover.mp3",
+      voiceoverDuration: 21.24,
+      transcript: [],
+      exports: [
+        { name: "elephant_nura_reel.mp4", url: "./media/elephant_nura_reel.mp4", width: 1080, height: 1920, duration: 21.5, size: 13281615, label: "Gaja Anna Example (21.5s)" }
+      ],
+      voices: [
+        { id: "gemini:Kore", label: "Gemini 3.8 TTS • Kore (Natural Tamil & English • Gemini Key)" },
+        { id: "gemini:Puck", label: "Gemini 3.8 TTS • Puck (Warm Male Character • Gemini Key)" },
+        { id: "gemini:Aoede", label: "Gemini 3.8 TTS • Aoede (Expressive Female • Gemini Key)" },
+        { id: "eleven:21m00Tcm4TlvDq8ikWAM", label: "ElevenLabs • Rachel (Multilingual v2 • ElevenLabs Key)" },
+        { id: "en-IN-PrabhatNeural", label: "Edge TTS • Prabhat (Indian English Male • Free)" },
+        { id: "en-IN-NeerjaExpressiveNeural", label: "Edge TTS • Neerja Expressive (Indian English • Free)" },
+        { id: "ta-IN-PallaviNeural", label: "Edge TTS • Pallavi (Tamil Female • Free)" },
+        { id: "ta-IN-ValluvarNeural", label: "Edge TTS • Valluvar (Tamil Male • Free)" },
+      ],
+    };
+
+    let STATE = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let API_KEYS = { gemini: "", openai: "", eleven: "" };
+    let IMAGE_CACHE = new Map();
+    let ANIM_FN_CACHE = new Map();
+    let liveAnimId = null, liveAudioEl = null, liveAudioCtx = null;
+
+    function loadSaved() {
+      try { const k = localStorage.getItem("vrs_api_keys"); if (k) API_KEYS = { ...API_KEYS, ...JSON.parse(k) }; } catch {}
+      try { const s = localStorage.getItem("vrs_studio_config_v2"); if (s) STATE.config = { ...STATE.config, ...JSON.parse(s) }; } catch {}
+    }
+    function saveLocalState() { try { localStorage.setItem("vrs_studio_config_v2", JSON.stringify(STATE.config)); } catch {} }
+    function updateKeysBadge() {
+      const c = []; if (API_KEYS.gemini) c.push("Gemini"); if (API_KEYS.openai) c.push("OpenAI"); if (API_KEYS.eleven) c.push("ElevenLabs");
+      document.getElementById("keys-btn").textContent = c.length ? `🔑 Keys: ${c.join(" + ")}` : "🔑 API Keys: Free Mode";
+    }
+    function openKeysModal() {
+      document.getElementById("key-gemini").value = API_KEYS.gemini || "";
+      document.getElementById("key-openai").value = API_KEYS.openai || "";
+      document.getElementById("key-eleven").value = API_KEYS.eleven || "";
+      document.getElementById("keys-modal").classList.add("open");
+    }
+    function closeKeysModal() { document.getElementById("keys-modal").classList.remove("open"); }
+    function saveApiKeys() {
+      API_KEYS = { gemini: document.getElementById("key-gemini").value.trim(), openai: document.getElementById("key-openai").value.trim(), eleven: document.getElementById("key-eleven").value.trim() };
+      localStorage.setItem("vrs_api_keys", JSON.stringify(API_KEYS)); updateKeysBadge(); closeKeysModal();
+      setJob("Saved API keys locally", "Keys Ready", 100);
+    }
+    function clearApiKeys() { API_KEYS = { gemini: "", openai: "", eleven: "" }; localStorage.removeItem("vrs_api_keys"); updateKeysBadge(); closeKeysModal(); }
+    function switchTab(id) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".tab-body").forEach(b => b.classList.toggle("active", b.id === "tab-" + id));
+    }
+    function setJob(step, pctTxt, pct, log) {
+      document.getElementById("job-step").textContent = step;
+      document.getElementById("job-pct").textContent = pctTxt;
+      document.getElementById("job-bar").style.width = `${pct}%`;
+      if (log !== undefined) { const el = document.getElementById("job-logs"); el.textContent = log; el.scrollTop = el.scrollHeight; }
+    }
+    function appendLog(msg) { const el = document.getElementById("job-logs"); el.textContent = (el.textContent ? el.textContent + "\n" : "") + msg; el.scrollTop = el.scrollHeight; }
+    function renderHeader() { document.getElementById("hdr-title").textContent = `${STATE.config.brand || "NURA"} — AI Character & Video Producer`; }
+
+    function renderStyleMarkdown(detailsText = "") {
+      const c = STATE.config.colors;
+      const lines = [
+        `# ${STATE.config.brand || "Nura"} — Master Style Sheet`,
+        ...STATE.reference_images.map((r, i) => `> ${i===STATE.activeRefIndex?"★ ":"  "}${r.name}`),
+        "", "## Color Tokens",
+        `- Dark Ground: ${c.asphalt_dark}`, `- Deep Surface: ${c.forest_deep}`,
+        `- Brand Green: ${c.nura_green}`, `- Kinetic Lime: ${c.neon_lime}`, `- Amber: ${c.auto_amber}`, `- Mint: ${c.mint_surface}`,
+      ];
+      if (detailsText) lines.push("", detailsText);
+      document.getElementById("style-md-view").textContent = lines.join("\n");
+    }
+
+    function renderAll() {
+      renderHeader(); updateKeysBadge();
+      const refsGrid = document.getElementById("refs-grid");
+      refsGrid.innerHTML = "";
+      STATE.reference_images.forEach((r, idx) => {
+        const div = document.createElement("div");
+        div.className = "ref-item" + (idx === STATE.activeRefIndex ? " active-ref" : "");
+        div.innerHTML = `
+          <img src="${r.url}" alt="${r.name}" />
+          <div class="ref-meta">
+            <div class="ref-title">${r.name}</div>
+            <div class="row">
+              <button class="btn btn-sm ${idx===STATE.activeRefIndex?'btn-primary':''}" onclick="STATE.activeRefIndex=${idx};renderAll()">${idx===STATE.activeRefIndex?'★ Active Ref':'Use as Ref'}</button>
+              <button class="btn btn-sm btn-danger" onclick="STATE.reference_images.splice(${idx},1);if(STATE.activeRefIndex>=STATE.reference_images.length)STATE.activeRefIndex=0;renderAll()">✕</button>
+            </div>
+          </div>`;
+        refsGrid.appendChild(div);
+      });
+
+      const cp = document.getElementById("color-pickers"); cp.innerHTML = "";
+      const labels = { asphalt_dark: "Dark Ground", forest_deep: "Deep Surface", nura_green: "Brand Green", neon_lime: "Kinetic Lime", auto_amber: "Amber Accent", mint_surface: "Mint Light" };
+      Object.entries(labels).forEach(([k, lbl]) => {
+        const w = document.createElement("div"); w.className = "color-chip";
+        w.innerHTML = `<input type="color" value="${STATE.config.colors[k] || '#16A34A'}" onchange="STATE.config.colors['${k}']=this.value;saveLocalState();renderStyleMarkdown()" /><span style="font-size:12px;">${lbl}</span>`;
+        cp.appendChild(w);
+      });
+      renderStyleMarkdown();
+
+      document.getElementById("vo-player").src = STATE.voiceoverUrl;
+      document.getElementById("vo-meta").textContent = `Duration: ${STATE.voiceoverDuration.toFixed(1)}s • ${STATE.transcript.length} timed words`;
+      document.getElementById("vo-voice").innerHTML = STATE.voices.map(v => `<option value="${v.id}" ${v.id===STATE.config.voice?"selected":""}>${v.label}</option>`).join("");
+      document.getElementById("vo-style").value = STATE.config.voiceStyle || "";
+      document.getElementById("vo-script").value = STATE.config.script || "";
+      document.getElementById("word-count").textContent = STATE.transcript.length;
+      document.getElementById("word-chips").innerHTML = STATE.transcript.map(w => `<div class="word-chip">${w.word}<span>${w.start}s</span></div>`).join("");
+
+      document.getElementById("cfg-brand").value = STATE.config.brand || "";
+      document.getElementById("cfg-city").value = STATE.config.city || "";
+      document.getElementById("cfg-bug").value = STATE.config.brand_bug || "";
+      document.getElementById("cfg-omni-prompt").value = STATE.config.omniVideoPrompt || "";
+      document.getElementById("cfg-captions").checked = STATE.config.show_captions !== false;
+      document.getElementById("cfg-bgm").checked = STATE.config.include_bgm !== false;
+      renderScenes();
+
+      const exp = document.getElementById("exports-list"); exp.innerHTML = "";
+      STATE.exports.forEach((e) => {
+        const row = document.createElement("div"); row.className = "export-row";
+        row.innerHTML = `
+          <div><strong>${e.name}</strong><div class="sub">${e.width||1080}×${e.height||1920} • ${Number(e.duration||0).toFixed(1)}s</div></div>
+          <div class="row">
+            <button class="btn btn-sm" onclick="playVideoInPhone('${e.url}','${e.name}')">Play</button>
+            <a class="btn btn-sm" href="${e.url}" download="${e.name}">Download</a>
+          </div>`;
+        exp.appendChild(row);
+      });
+    }
+
+    function playVideoInPhone(url, label) {
+      stopLivePreview();
+      const v = document.getElementById("preview-video"), c = document.getElementById("stage-canvas");
+      c.style.display = "none"; v.style.display = "block"; v.src = url;
+      document.getElementById("preview-label").textContent = label;
+    }
+
+    function renderScenes() {
+      const scenes = STATE.config.scenes || [];
+      document.getElementById("scene-count").textContent = scenes.length;
+      const list = document.getElementById("scenes-list"); list.innerHTML = "";
+      scenes.forEach((sc, idx) => {
+        const div = document.createElement("div"); div.className = "scene-card";
+        const thumb = sc.brollUrl ? `<img src="${sc.brollUrl}" class="broll-thumb" />` : "";
+        div.innerHTML = `
+          <div class="scene-head">
+            <div class="row">
+              <span class="pill-tag">SCENE ${idx + 1}</span>
+              <select style="width:120px" onchange="STATE.config.scenes[${idx}].type=this.value;saveLocalState();renderScenes()">
+                ${["hook","pain","reveal","proof","app","cta"].map(t => `<option value="${t}" ${sc.type===t?"selected":""}>${t.toUpperCase()}</option>`).join("")}
+              </select>
+              <select style="width:120px" onchange="STATE.config.scenes[${idx}].theme=this.value;saveLocalState()">
+                ${["dark","emerald","forest","mint"].map(t => `<option value="${t}" ${sc.theme===t?"selected":""}>Theme: ${t}</option>`).join("")}
+              </select>
+              <input type="number" step="0.1" min="0.8" style="width:80px" value="${sc.duration}" onchange="STATE.config.scenes[${idx}].duration=parseFloat(this.value)||3;saveLocalState()" />
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="generateBrollForScene(${idx})">🎨 AI Visual</button>
+              <button class="btn btn-sm" onclick="moveScene(${idx},-1)">▲</button>
+              <button class="btn btn-sm" onclick="moveScene(${idx},1)">▼</button>
+              <button class="btn btn-sm btn-danger" onclick="STATE.config.scenes.splice(${idx},1);saveLocalState();renderScenes()">✕</button>
+            </div>
+          </div>
+          <div class="row" style="align-items:flex-start;">
+            ${thumb}
+            <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+              <div class="grid-3">
+                <label>Kicker <input type="text" value="${(sc.kicker||"").replace(/"/g,"&quot;")}" oninput="STATE.config.scenes[${idx}].kicker=this.value;saveLocalState()" /></label>
+                <label>Headline <input type="text" value="${(sc.headline||"").replace(/\n/g," | ").replace(/"/g,"&quot;")}" oninput="STATE.config.scenes[${idx}].headline=this.value.replace(/ \\| /g,'\\n');saveLocalState()" /></label>
+                <label>Subtext / Badge <input type="text" value="${(sc.subtext||sc.badge||"").replace(/"/g,"&quot;")}" oninput="STATE.config.scenes[${idx}].subtext=this.value;STATE.config.scenes[${idx}].badge=this.value;saveLocalState()" /></label>
+              </div>
+              <label>AI Visual Prompt <input type="text" value="${(sc.visualPrompt||"").replace(/"/g,"&quot;")}" oninput="STATE.config.scenes[${idx}].visualPrompt=this.value;saveLocalState()" /></label>
+            </div>
+          </div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function moveScene(idx, dir) { const s = STATE.config.scenes, ni = idx + dir; if (ni<0||ni>=s.length) return; [s[idx], s[ni]]=[s[ni], s[idx]]; saveLocalState(); renderScenes(); }
+    function addScene() { STATE.config.scenes.push({ type: "proof", theme: "forest", duration: 4.0, kicker: "NEW BEAT", headline: "KEY BENEFIT", visualPrompt: "Emerald studio motion backdrop", animCode: DEFAULT_ANIM_CODE, items: [{ metric: "100%", title: "Electric Fleet", sub: "Quiet smooth rides" }] }); saveLocalState(); renderScenes(); }
+    function collectConfig() {
+      STATE.config.brand = document.getElementById("cfg-brand").value;
+      STATE.config.city = document.getElementById("cfg-city").value;
+      STATE.config.brand_bug = document.getElementById("cfg-bug").value;
+      STATE.config.omniVideoPrompt = document.getElementById("cfg-omni-prompt").value;
+      STATE.config.show_captions = document.getElementById("cfg-captions").checked;
+      STATE.config.include_bgm = document.getElementById("cfg-bgm").checked;
+      STATE.config.script = document.getElementById("vo-script").value;
+      STATE.config.voice = document.getElementById("vo-voice").value;
+      STATE.config.voiceStyle = document.getElementById("vo-style").value;
+      saveLocalState(); return STATE.config;
+    }
+
+    async function urlToBase64AndMime(url) {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+      return { base64: btoa(bin), mime: blob.type || "image/jpeg" };
+    }
+
+    async function uploadRefImages(files) {
+      for (const f of files) {
+        const url = URL.createObjectURL(f);
+        STATE.reference_images.unshift({ name: f.name, url, width: 1080, height: 1920 });
+      }
+      STATE.activeRefIndex = 0;
+      renderAll();
+      setJob(`Added ${files.length} reference image(s)`, "Ready", 100);
+    }
+
+    function preloadImage(url) {
+      if (!url) return Promise.resolve(null);
+      const cached = IMAGE_CACHE.get(url);
+      if (cached && cached.complete && cached.naturalWidth > 0) return Promise.resolve(cached);
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        const done = () => { if (img.naturalWidth > 0) IMAGE_CACHE.set(url, img); resolve(img); };
+        img.onload = () => { if (img.decode) img.decode().catch(()=>{}).finally(done); else done(); };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function fetchFreeFluxDataUrl(visualPrompt) {
+      const clean = `${visualPrompt}, vertical 9:16 Pixar 3D animation, cinematic moody reflections, no text`.slice(0, 360);
+      const seed = Math.floor(Math.random() * 999999);
+      const u = `https://image.pollinations.ai/prompt/${encodeURIComponent(clean)}?width=768&height=1344&nologo=true&seed=${seed}`;
+      const r = await fetch(u, { signal: AbortSignal.timeout(32000) });
+      if (!r.ok) throw new Error(`Free image fallback HTTP ${r.status}`);
+      const blob = await r.blob();
+      if (!blob.type.startsWith("image/") || blob.size < 4000) throw new Error("Free image returned invalid payload");
+      const dataUrl = await new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result);
+        fr.onerror = rej;
+        fr.readAsDataURL(blob);
+      });
+      await preloadImage(dataUrl);
+      return { url: dataUrl, mime: blob.type || "image/jpeg" };
+    }
+
+    async function generateReferenceImageFromPrompt(customPrompt) {
+      const prompt = customPrompt || document.getElementById("magic-prompt").value.trim();
+      if (!prompt) return null;
+      const provider = API_KEYS.gemini ? "gemini" : (API_KEYS.openai ? "openai" : "free");
+      const btn = document.getElementById("gen-ref-btn"); btn.disabled = true;
+      setJob("Generating 9:16 Reference Image...", "30%", 30);
+      try {
+        let url, b64, mime, usedModel = "pollinations-browser";
+        try {
+          const r = await fetch("/api/ai", {
+            method: "POST", headers: {"Content-Type":"application/json"},
+            signal: AbortSignal.timeout(45000),
+            body: JSON.stringify({
+              action: "generate_image",
+              provider,
+              apiKey: (provider === "gemini" ? API_KEYS.gemini : API_KEYS.openai) || "free-fallback",
+              openaiKey: API_KEYS.openai || "",
+              visualPrompt: prompt,
+            }),
+          });
+          const d = await r.json();
+          if (d.ok && d.image_base64) {
+            mime = d.mime || "image/png"; b64 = d.image_base64;
+            url = `data:${mime};base64,${b64}`; usedModel = d.model || provider;
+          } else {
+            throw new Error(d.error || "Server image unavailable");
+          }
+        } catch (srvErr) {
+          appendLog(`⏳ Browser-direct AI image fallback (${srvErr.message.slice(0, 60)})...`);
+          const fb = await fetchFreeFluxDataUrl(prompt);
+          url = fb.url; mime = fb.mime; b64 = url.split(",")[1] || "";
+        }
+        await preloadImage(url);
+        const name = `ai_ref_${Date.now()}.png`;
+        STATE.reference_images.unshift({ name, url, width: 1080, height: 1920 });
+        STATE.activeRefIndex = 0;
+        renderAll();
+        appendLog(`✓ Reference image loaded (${usedModel})`);
+        setJob("Reference Image ready!", "100%", 100);
+        return { url, base64: b64, mime };
+      } finally { btn.disabled = false; }
+    }
+
+    async function analyzeStyle() {
+      const ref = STATE.reference_images[STATE.activeRefIndex];
+      if (!ref) return alert("Upload or generate a reference image first.");
+      if (API_KEYS.gemini) {
+        setJob("Analyzing active reference image with Gemini...", "50%", 50);
+        const { base64 } = await urlToBase64AndMime(ref.url);
+        const r = await fetch("/api/ai", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({ action: "gemini_plan", apiKey: API_KEYS.gemini, prompt: "Analyze this reference image and extract matching brand hex colors", brand: STATE.config.brand, city: STATE.config.city, script: STATE.config.script, imageBase64: base64 }),
+        });
+        const d = await r.json();
+        if (d.ok && d.data?.colors) Object.assign(STATE.config.colors, d.data.colors);
+      }
+      saveLocalState(); renderAll();
+      setJob("Style Sheet updated from Reference Image!", "100%", 100);
+    }
+
+    function applyPreset(name) {
+      const p = {
+        nura: { asphalt_dark: "#0A110E", forest_deep: "#064E3B", nura_green: "#16A34A", neon_lime: "#84CC16", auto_amber: "#FACC15", mint_surface: "#ECFDF5" },
+        neon: { asphalt_dark: "#09090B", forest_deep: "#1E1B4B", nura_green: "#6366F1", neon_lime: "#22D3EE", auto_amber: "#F472B6", mint_surface: "#F0FDFA" },
+        amber: { asphalt_dark: "#14110B", forest_deep: "#451A03", nura_green: "#D97706", neon_lime: "#FACC15", auto_amber: "#FB923C", mint_surface: "#FEFCE8" },
+      };
+      Object.assign(STATE.config.colors, p[name] || p.nura);
+      saveLocalState(); renderAll();
+    }
+
+    // --- PCM -> WAV HELPER FOR GEMINI 3.8 FLASH TTS ---
+    function ensureWavBytes(base64Str, mimeType) {
+      const raw = Uint8Array.from(atob(base64Str), c => c.charCodeAt(0));
+      const isRiff = raw.length > 4 && raw[0]===0x52 && raw[1]===0x49 && raw[2]===0x46 && raw[3]===0x46;
+      if (isRiff || (mimeType && mimeType.includes("wav"))) return raw;
+      const rateMatch = /rate=(\d+)/i.exec(mimeType || "");
+      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+      const header = new ArrayBuffer(44);
+      const dv = new DataView(header);
+      const writeStr = (off, s) => { for (let i=0;i<s.length;i++) dv.setUint8(off+i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF"); dv.setUint32(4, 36 + raw.length, true); writeStr(8, "WAVE");
+      writeStr(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+      writeStr(36, "data"); dv.setUint32(40, raw.length, true);
+      const out = new Uint8Array(44 + raw.length);
+      out.set(new Uint8Array(header), 0); out.set(raw, 44);
+      return out;
+    }
+
+    async function callGeminiTts(text, voiceName, styleHint) {
+      if (!API_KEYS.gemini) throw new Error("Gemini API key required for Gemini 3.8 Flash TTS.");
+      let lastErr = "Gemini TTS failed";
+      for (const model of ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"]) {
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEYS.gemini },
+          body: JSON.stringify({
+            model,
+            input: [{
+              type: "user_input",
+              content: [{
+                type: "text",
+                text,
+                annotations: [{ type: "speech_metadata", style: styleHint || "warm, fluent native Chennai Tamil & Indian English narrator" }],
+              }],
+            }],
+            response_format: { type: "audio" },
+            generation_config: { speech_config: [{ voice: voiceName || "Kore" }] },
+          }),
+        });
+        const d = await r.json();
+        if (!r.ok) { lastErr = d?.error?.message || lastErr; continue; }
+        let audioData = d?.output_audio?.data, audioMime = d?.output_audio?.mime_type || "audio/wav";
+        if (!audioData) {
+          for (const s of d?.steps || []) {
+            for (const item of s?.content || []) {
+              if (item?.type === "audio" && item?.data) { audioData = item.data; audioMime = item.mime_type || "audio/wav"; }
+            }
+          }
+        }
+        if (!audioData) { lastErr = "No audio returned from Gemini TTS"; continue; }
+        const wavBytes = ensureWavBytes(audioData, audioMime);
+        let bin = ""; for (let i = 0; i < wavBytes.length; i++) bin += String.fromCharCode(wavBytes[i]);
+        return { bytes: wavBytes, mime: "audio/wav", base64: btoa(bin), model };
+      }
+      throw new Error(lastErr);
+    }
+
+    async function previewVoice() {
+      const cfg = collectConfig();
+      const btn = document.getElementById("vo-preview-btn"); btn.disabled = true;
+      try {
+        const line = (cfg.script.split("\n").find(l => l.trim()) || "வணக்கம் சென்னை!").slice(0, 160);
+        let blobUrl;
+        if (cfg.voice.startsWith("gemini:")) {
+          const res = await callGeminiTts(line, cfg.voice.split(":")[1], cfg.voiceStyle);
+          blobUrl = URL.createObjectURL(new Blob([res.bytes], { type: "audio/wav" }));
+        } else if (cfg.voice.startsWith("eleven:")) {
+          if (!API_KEYS.eleven) { openKeysModal(); return alert("Enter ElevenLabs key first."); }
+          const r = await fetch("/api/ai", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "elevenlabs_tts", apiKey: API_KEYS.eleven, text: line, voiceId: cfg.voice.split(":")[1] }) });
+          const d = await r.json(); if (!d.ok) throw new Error(d.error);
+          blobUrl = `data:${d.mime};base64,${d.audio_base64}`;
+        } else {
+          const r = await fetch("/api/voiceover", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ text: line, voice: cfg.voice, rate: cfg.rate }) });
+          const d = await r.json(); if (!d.ok) throw new Error(d.error);
+          blobUrl = `data:${d.mime};base64,${d.audio_base64}`;
+        }
+        const wrap = document.getElementById("vo-sample-wrap"), player = document.getElementById("vo-sample-player");
+        document.getElementById("vo-sample-label").textContent = cfg.voice;
+        wrap.style.display = "flex"; player.src = blobUrl; player.play().catch(() => {});
+      } catch (e) { alert(e.message); } finally { btn.disabled = false; }
+    }
+
+    function estimateWordTimestamps(script, duration) {
+      const words = script.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const total = Math.max(2, duration || words.length * 0.42);
+      const weights = words.map(w => Math.max(3, w.replace(/[.,!?—-]/g, "").length) + (/[.!?]$/.test(w) ? 4.5 : (/[,;]$/.test(w) ? 2.0 : 0)));
+      const wSum = weights.reduce((a, b) => a + b, 0);
+      let cursor = 0.08;
+      const span = Math.max(1.5, total - 0.16);
+      return words.map((w, i) => {
+        const d = (weights[i] / wSum) * span;
+        const item = { word: w, start: Number(cursor.toFixed(2)), end: Number((cursor + d).toFixed(2)) };
+        cursor += d;
+        return item;
+      });
+    }
+
+    async function generateVoiceover() {
+      const cfg = collectConfig();
+      const btn = document.getElementById("vo-gen-btn"); btn.disabled = true;
+      setJob("Generating expressive voiceover...", "35%", 35);
+      try {
+        let audioB64, audioMime, audioFilename;
+        let voDone = false;
+        if (cfg.voice.startsWith("gemini:") && API_KEYS.gemini) {
+          try {
+            const g = await callGeminiTts(cfg.script, cfg.voice.split(":")[1], cfg.voiceStyle);
+            STATE.voiceoverUrl = URL.createObjectURL(new Blob([g.bytes], { type: "audio/wav" }));
+            audioB64 = g.base64; audioMime = "audio/wav"; audioFilename = "voiceover.wav";
+            appendLog(`✓ Voiceover generated (${g.model || "gemini-tts"})`);
+            voDone = true;
+          } catch (ge) { appendLog(`ℹ Gemini TTS fallback (${ge.message})`); }
+        }
+        if (!voDone && API_KEYS.eleven && (cfg.voice.startsWith("eleven:") || cfg.voice.startsWith("gemini:"))) {
+          try {
+            const vid = cfg.voice.startsWith("eleven:") ? cfg.voice.split(":")[1] : "21m00Tcm4TlvDq8ikWAM";
+            const r = await fetch("/api/ai", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "elevenlabs_tts", apiKey: API_KEYS.eleven, text: cfg.script, voiceId: vid }) });
+            const d = await r.json(); if (!d.ok) throw new Error(d.error);
+            const bytes = Uint8Array.from(atob(d.audio_base64), c => c.charCodeAt(0));
+            STATE.voiceoverUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+            audioB64 = d.audio_base64; audioMime = "audio/mpeg"; audioFilename = "voiceover.mp3";
+            appendLog("✓ Voiceover generated (ElevenLabs Multilingual v2)");
+            voDone = true;
+          } catch (ee) { appendLog(`ℹ ElevenLabs fallback (${ee.message})`); }
+        }
+        if (!voDone) {
+          const fallbackVoice = cfg.voice.startsWith("gemini:") || cfg.voice.startsWith("eleven:") ? (/[\u0B80-\u0BFF]/.test(cfg.script) ? "ta-IN-PallaviNeural" : "en-IN-PrabhatNeural") : cfg.voice;
+          const r = await fetch("/api/voiceover", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ text: cfg.script, voice: fallbackVoice, rate: cfg.rate }) });
+          const d = await r.json(); if (!d.ok) throw new Error(d.error);
+          const bytes = Uint8Array.from(atob(d.audio_base64), c => c.charCodeAt(0));
+          STATE.voiceoverUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+          audioB64 = d.audio_base64; audioMime = "audio/mpeg"; audioFilename = "voiceover.mp3";
+          appendLog(`✓ Voiceover generated (Edge TTS fallback: ${fallbackVoice})`);
+        }
+
+        const a = document.createElement("audio"); a.preload = "metadata"; a.src = STATE.voiceoverUrl;
+        await new Promise(res => { const t = setTimeout(res, 2500); a.onloadedmetadata = () => { clearTimeout(t); res(); }; a.onerror = () => { clearTimeout(t); res(); }; });
+        STATE.voiceoverDuration = a.duration || 20;
+
+        if (API_KEYS.openai && audioB64.length < 5_000_000) {
+          setJob("Running Whisper word timestamps...", "75%", 75);
+          const wr = await fetch("/api/ai", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ action: "openai_whisper", apiKey: API_KEYS.openai, audioBase64: audioB64, mime: audioMime, filename: audioFilename }) });
+          const wd = await wr.json();
+          STATE.transcript = (wd.ok && wd.words?.length) ? wd.words : estimateWordTimestamps(cfg.script, STATE.voiceoverDuration);
+        } else {
+          STATE.transcript = estimateWordTimestamps(cfg.script, STATE.voiceoverDuration);
+        }
+        renderAll();
+        setJob("Voiceover ready!", "100%", 100);
+      } finally { btn.disabled = false; }
+    }
+
+    async function uploadVoiceover(files) {
+      const f = files[0]; if (!f) return;
+      STATE.voiceoverUrl = URL.createObjectURL(f);
+      const a = document.createElement("audio"); a.src = STATE.voiceoverUrl;
+      await new Promise(res => { a.onloadedmetadata = res; a.onerror = res; });
+      STATE.voiceoverDuration = a.duration || 20;
+      STATE.transcript = estimateWordTimestamps(STATE.config.script, STATE.voiceoverDuration);
+      renderAll();
+    }
+
+    // --- GEMINI OMNI 1.2 FLASH: REFERENCE IMAGE -> REAL ANIMATED VIDEO ---
+    function extractOmniVideo(data) {
+      if (data?.output_video?.data) return { b64: data.output_video.data, mime: data.output_video.mime_type || "video/mp4" };
+      for (const s of data?.steps || []) {
+        for (const item of s?.content || []) {
+          if (item?.type === "video" && item?.data) return { b64: item.data, mime: item.mime_type || "video/mp4" };
+        }
+      }
+      for (const out of data?.outputs || []) {
+        if (out?.type === "video" && out?.data) return { b64: out.data, mime: out.mime_type || "video/mp4" };
+      }
+      return null;
+    }
+
+    async function callGeminiOmniVideo({ refBase64, refMime, promptText, duration = "10s", previousInteractionId = null }) {
+      if (!API_KEYS.gemini) throw new Error("Gemini API key required for Gemini Omni 1.2 video generation.");
+      const input = [];
+      if (refBase64 && !previousInteractionId) {
+        input.push({ type: "image", data: refBase64, mime_type: refMime || "image/jpeg" });
+      }
+      input.push({ type: "text", text: promptText });
+
+      const payload = {
+        model: "gemini-omni-1.2-flash",
+        input: previousInteractionId ? promptText : input,
+        response_format: { type: "video", aspect_ratio: "9:16", resolution: "720p", duration },
+      };
+      if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
+
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEYS.gemini },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d?.error?.message || "Gemini Omni video generation failed");
+      const vid = extractOmniVideo(d);
+      if (!vid) throw new Error("Omni returned no video output (note regional video limits or safety filters).");
+      const bytes = Uint8Array.from(atob(vid.b64), c => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: vid.mime });
+      return { url: URL.createObjectURL(blob), size: bytes.length, interactionId: d.id, duration: parseInt(duration, 10) || 10 };
+    }
+
+    async function generateOmniFromActiveRef(extendTo20s = false) {
+      const ref = STATE.reference_images[STATE.activeRefIndex];
+      if (!ref) return alert("Select or generate a Reference Image in Tab 1 first.");
+      if (!API_KEYS.gemini) { openKeysModal(); return alert("Enter your Gemini API Key to generate AI Videos with Gemini Omni 1.2 Flash."); }
+
+      setJob("Turning Reference Image into Animated AI Video (Omni 1.2 Flash)...", "45%", 45);
+      appendLog(`Animating ${ref.name} with Gemini Omni 1.2 Flash (9:16, 720p)...`);
+      try {
+        const { base64, mime } = await urlToBase64AndMime(ref.url);
+        const promptText = `${STATE.config.omniVideoPrompt}\nSpoken narration/dialogue theme: ${STATE.config.script}`;
+        let res = await callGeminiOmniVideo({ refBase64: base64, refMime: mime, promptText, duration: "10s" });
+        STATE.lastOmniInteractionId = res.interactionId;
+        appendLog(`✓ Generated 10s AI Video (id: ${res.interactionId})`);
+
+        if (extendTo20s) {
+          setJob("Extending AI Video to 20s (Turn 2)...", "75%", 75);
+          res = await callGeminiOmniVideo({
+            promptText: STATE.config.omniExtendPrompt || "Extend the video smoothly as the passengers arrive safely at their destination and wave goodbye, promoting Nura Mobility.",
+            duration: "10s",
+            previousInteractionId: res.interactionId,
+          });
+          STATE.lastOmniInteractionId = res.interactionId;
+          appendLog(`✓ Extended to full story clip!`);
+        }
+
+        const outName = `${(STATE.config.brand||"nura").toLowerCase().replace(/[^a-z0-9]+/g,"_")}_omni_${Date.now()}.mp4`;
+        STATE.exports.unshift({ name: outName, url: res.url, width: 720, height: 1280, duration: res.duration, size: res.size });
+        renderAll();
+        playVideoInPhone(res.url, outName);
+        setJob(`AI Video ready: ${outName}`, "100%", 100);
+      } catch (e) {
+        appendLog(`✗ Omni error: ${e.message}`);
+        throw e;
+      }
+    }
+
+    async function autoPlanScenes(fromDirector = false, promptOverride = "") {
+      const cfg = collectConfig();
+      const activePrompt = promptOverride || cfg.prompt;
+      const provider = API_KEYS.gemini ? "gemini_plan" : (API_KEYS.openai ? "openai_plan" : null);
+      if (!provider) return;
+      const useActiveRef = document.getElementById("opt-use-active-ref")?.checked;
+      const activeRef = useActiveRef ? STATE.reference_images[STATE.activeRefIndex] : null;
+      let b64 = null;
+      if (activeRef) { try { b64 = (await urlToBase64AndMime(activeRef.url)).base64; } catch {} }
+
+      appendLog(`⏳ Step 1: Requesting AI plan (${provider === "gemini_plan" ? "Gemini 3.5/3.8" : "GPT-4o-mini"})...`);
+      const r = await fetch("/api/ai", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        signal: AbortSignal.timeout(45000),
+        body: JSON.stringify({
+          action: provider, apiKey: API_KEYS.gemini || API_KEYS.openai,
+          openaiKey: API_KEYS.openai || "",
+          prompt: activePrompt,
+          brand: fromDirector ? "" : cfg.brand,
+          city: fromDirector ? "" : cfg.city,
+          script: fromDirector ? "" : cfg.script,
+          imageBase64: b64,
+        }),
+      });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.error || "AI planning failed");
+      const p = d.data;
+      if (p.brand) STATE.config.brand = p.brand;
+      if (p.city) STATE.config.city = p.city;
+      if (p.brand_bug) STATE.config.brand_bug = p.brand_bug;
+      if (p.voice && STATE.voices.some(v => v.id === p.voice)) {
+        STATE.config.voice = p.voice;
+        if (p.voice.startsWith("ta-IN-") && API_KEYS.gemini) {
+          STATE.config.voice = p.voice.includes("Valluvar") ? "gemini:Puck" : "gemini:Kore";
+        } else if (p.voice.startsWith("ta-IN-") && API_KEYS.eleven) {
+          STATE.config.voice = "eleven:21m00Tcm4TlvDq8ikWAM";
+        }
+      } else if (/[\u0B80-\u0BFF]/.test(p.script || "") && API_KEYS.gemini) {
+        STATE.config.voice = "gemini:Kore";
+      }
+      if (p.referenceImagePrompt) STATE.config.referenceImagePrompt = p.referenceImagePrompt;
+      if (p.omniVideoPrompt) STATE.config.omniVideoPrompt = p.omniVideoPrompt;
+      if (p.omniExtendPrompt) STATE.config.omniExtendPrompt = p.omniExtendPrompt;
+      if (p.script) STATE.config.script = p.script;
+      if (p.colors) Object.assign(STATE.config.colors, p.colors);
+      if (Array.isArray(p.scenes) && p.scenes.length) {
+        STATE.config.scenes = p.scenes.map(sc => ({ ...sc, animCode: sc.animCode || DEFAULT_ANIM_CODE }));
+      }
+      ANIM_FN_CACHE.clear(); saveLocalState(); renderAll();
+    }
+
+    async function generateBrollForScene(idx) {
+      const sc = STATE.config.scenes[idx]; if (!sc) return false;
+      const promptTxt = sc.visualPrompt || sc.headline || STATE.config.referenceImagePrompt || STATE.config.prompt;
+      const provider = API_KEYS.gemini ? "gemini" : (API_KEYS.openai ? "openai" : "free");
+      let url = "";
+      try {
+        const r = await fetch("/api/ai", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          signal: AbortSignal.timeout(40000),
+          body: JSON.stringify({
+            action: "generate_image",
+            provider,
+            apiKey: (provider === "gemini" ? API_KEYS.gemini : API_KEYS.openai) || "free-fallback",
+            openaiKey: API_KEYS.openai || "",
+            visualPrompt: promptTxt,
+          }),
+        });
+        const d = await r.json();
+        if (d.ok && d.image_base64) url = `data:${d.mime||"image/png"};base64,${d.image_base64}`;
+      } catch {}
+      if (!url) {
+        try { url = (await fetchFreeFluxDataUrl(promptTxt)).url; } catch {}
+      }
+      if (url) {
+        sc.brollUrl = url;
+        await preloadImage(url);
+        renderScenes();
+        return true;
+      }
+      return false;
+    }
+
+    async function hydrateSceneVisualsSequentially() {
+      const scenes = STATE.config.scenes || [];
+      let heroUrl = STATE.reference_images[STATE.activeRefIndex]?.url || "";
+      for (let i = 0; i < scenes.length; i++) {
+        if (!scenes[i].brollUrl) {
+          setJob(`Generating AI visual for Scene ${i + 1}/${scenes.length}...`, `${55 + Math.round((i / Math.max(1, scenes.length)) * 24)}%`, 65);
+          appendLog(`⏳ Generating Scene ${i + 1} visual...`);
+          const ok = await generateBrollForScene(i).catch(() => false);
+          if (ok && !heroUrl) heroUrl = scenes[i].brollUrl;
+          if (!scenes[i].brollUrl && heroUrl) scenes[i].brollUrl = heroUrl;
+          if (i < scenes.length - 1) await new Promise(r => setTimeout(r, 850));
+        }
+      }
+    }
+
+    async function generateAllBroll() {
+      const btn = document.getElementById("broll-all-btn"); btn.disabled = true;
+      try { await hydrateSceneVisualsSequentially(); }
+      finally { btn.disabled = false; }
+    }
+
+    // --- ONE-PROMPT AUTONOMOUS DIRECTOR ---
+    async function runAutonomousPipeline() {
+      const prompt = document.getElementById("magic-prompt").value.trim();
+      if (!prompt) return alert("Enter a prompt first.");
+      const mode = document.getElementById("director-mode").value;
+      const useActiveRef = document.getElementById("opt-use-active-ref").checked;
+      const btn = document.getElementById("magic-btn"); btn.disabled = true;
+
+      STATE.config.prompt = prompt;
+      STATE.config.include_bgm = document.getElementById("opt-sfx").checked;
+      setJob("Step 1: AI Director planning character, script & animation...", "15%", 15, `Prompt: "${prompt}"`);
+
+      try {
+        await autoPlanScenes(true, prompt);
+        appendLog(`✓ Planned for ${STATE.config.brand} (${STATE.config.voice})`);
+
+        if (mode === "omni" || mode === "omni20") {
+          if (!useActiveRef) {
+            setJob("Step 2: Generating Reference Character Image...", "35%", 35);
+            await generateReferenceImageFromPrompt(STATE.config.referenceImagePrompt || prompt);
+          }
+          try {
+            await generateOmniFromActiveRef(mode === "omni20");
+          } catch (omniErr) {
+            const msg = String(omniErr?.message || omniErr);
+            const isTierOrQuota = /limit:\s*0|Free Tier|quota|429|RESOURCE_EXHAUSTED|not available|no video output/i.test(msg);
+            if (!isTierOrQuota) throw omniErr;
+            appendLog(`ℹ ${msg} — Switching to Expressive Voiceover + AI Scene Animation Studio!`);
+            setJob("Generating natural Tamil/English Voiceover...", "48%", 48);
+            await generateVoiceover();
+            const refImgUrl = STATE.reference_images[STATE.activeRefIndex]?.url;
+            if (refImgUrl && STATE.config.scenes.length) {
+              STATE.config.scenes[0].brollUrl = STATE.config.scenes[0].brollUrl || refImgUrl;
+            }
+            await hydrateSceneVisualsSequentially();
+            setJob("Rendering 9:16 Speaking Character & Scene Video...", "86%", 86);
+            appendLog("⏳ Rendering final 9:16 WebM video...");
+            await renderBrowserReel();
+          }
+        } else {
+          setJob("Step 2: Generating natural voiceover...", "40%", 40);
+          await generateVoiceover();
+          if (!useActiveRef) {
+            await generateReferenceImageFromPrompt(STATE.config.referenceImagePrompt || prompt).catch(() => null);
+          }
+          await hydrateSceneVisualsSequentially();
+          setJob("Step 4: Rendering 9:16 Hybrid Video...", "82%", 82);
+          appendLog("⏳ Rendering final 9:16 WebM video...");
+          await renderBrowserReel();
+        }
+      } catch (e) {
+        appendLog(`✗ Error: ${e.message}`);
+        setJob("Failed — check log", "Error", 100);
+      } finally { btn.disabled = false; }
+    }
+
+    // --- FOLLOW-UP PROMPT TO CORRECT MISTAKES ---
+    async function applyFollowupPrompt() {
+      const followup = document.getElementById("followup-prompt").value.trim();
+      if (!followup) return alert("Type what you want to fix or change in the follow-up box.");
+      const provider = API_KEYS.gemini ? "gemini" : (API_KEYS.openai ? "openai" : null);
+      if (!provider) { openKeysModal(); return alert("Enter a Gemini or OpenAI API key to use Follow-Up AI Revisions."); }
+
+      const btn = document.getElementById("followup-btn"); btn.disabled = true;
+      const mode = document.getElementById("director-mode").value;
+      setJob("Applying follow-up revision...", "25%", 25, `Follow-up: "${followup}"`);
+
+      try {
+        // 1. Update structured config (script, voice, scenes, prompts) preserving unchanged items
+        const r = await fetch("/api/ai", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({ action: "followup_plan", provider, apiKey: provider==="gemini"?API_KEYS.gemini:API_KEYS.openai, followup, currentConfig: STATE.config }),
+        });
+        const d = await r.json();
+        if (d.ok && d.data) {
+          const p = d.data;
+          if (p.voice && STATE.voices.some(v => v.id === p.voice)) {
+        STATE.config.voice = p.voice;
+        if (p.voice.startsWith("ta-IN-") && API_KEYS.gemini) {
+          STATE.config.voice = p.voice.includes("Valluvar") ? "gemini:Puck" : "gemini:Kore";
+        } else if (p.voice.startsWith("ta-IN-") && API_KEYS.eleven) {
+          STATE.config.voice = "eleven:21m00Tcm4TlvDq8ikWAM";
+        }
+      } else if (/[\u0B80-\u0BFF]/.test(p.script || "") && API_KEYS.gemini) {
+        STATE.config.voice = "gemini:Kore";
+      }
+          if (p.script) STATE.config.script = p.script;
+          if (p.omniVideoPrompt) STATE.config.omniVideoPrompt = p.omniVideoPrompt;
+          if (p.colors) Object.assign(STATE.config.colors, p.colors);
+          if (Array.isArray(p.scenes) && p.scenes.length) STATE.config.scenes = p.scenes;
+          saveLocalState(); renderAll();
+          appendLog("✓ Applied follow-up revisions to script/scenes/prompts");
+        }
+
+        // 2. If we have an active Omni video session, apply turn-by-turn video edit (with seamless local fallback if Paid Tier required)
+        if ((mode === "omni" || mode === "omni20") && STATE.lastOmniInteractionId && API_KEYS.gemini) {
+          try {
+            setJob("Editing AI Video via Gemini Omni (previous_interaction_id)...", "60%", 60);
+            const edited = await callGeminiOmniVideo({
+              promptText: `${followup}. Keep character identity and brand consistent.`,
+              duration: "10s",
+              previousInteractionId: STATE.lastOmniInteractionId,
+            });
+            STATE.lastOmniInteractionId = edited.interactionId;
+            const outName = `${(STATE.config.brand||"nura").toLowerCase().replace(/[^a-z0-9]+/g,"_")}_fix_${Date.now()}.mp4`;
+            STATE.exports.unshift({ name: outName, url: edited.url, width: 720, height: 1280, duration: edited.duration, size: edited.size });
+            renderAll();
+            playVideoInPhone(edited.url, outName);
+            setJob(`Updated AI Video: ${outName}`, "100%", 100);
+          } catch {
+            setJob("Regenerating voiceover & re-rendering Character Reel...", "65%", 65);
+            await generateVoiceover();
+            await renderBrowserReel();
+          }
+        } else {
+          setJob("Regenerating voiceover & re-rendering Character Reel...", "65%", 65);
+          await generateVoiceover();
+          await renderBrowserReel();
+        }
+        document.getElementById("followup-prompt").value = "";
+      } catch (e) {
+        appendLog(`✗ Follow-up error: ${e.message}`);
+        setJob("Follow-up error — check log", "Error", 100);
+      } finally { btn.disabled = false; }
+    }
+
+    // --- WARM LO-FI MUSIC PAD + GROOVE SYNTH ENGINE ---
+    function scheduleBeatAndSfx(audioCtx, destNode, totalDur, cuts) {
+      if (!STATE.config.include_bgm) return;
+      const master = audioCtx.createGain(); master.gain.value = 0.22; master.connect(destNode);
+      const t0 = audioCtx.currentTime + 0.05;
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 349.23],
+      ];
+      for (let bar = 0, bi = 0; bar < totalDur - 0.3; bar += 2.0, bi++) {
+        const chord = chords[bi % chords.length];
+        const bStart = t0 + bar, bDur = Math.min(2.0, totalDur - bar);
+        chord.forEach(freq => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(freq, bStart);
+          g.gain.setValueAtTime(0.001, bStart);
+          g.gain.linearRampToValueAtTime(0.085, bStart + 0.15);
+          g.gain.exponentialRampToValueAtTime(0.001, bStart + bDur);
+          osc.connect(g).connect(master); osc.start(bStart); osc.stop(bStart + bDur + 0.05);
+        });
+      }
+      for (let bt = 0; bt < totalDur - 0.4; bt += 0.5) {
+        const kTime = t0 + bt;
+        const osc = audioCtx.createOscillator(), kg = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(95, kTime); osc.frequency.exponentialRampToValueAtTime(40, kTime + 0.12);
+        kg.gain.setValueAtTime(0.24, kTime); kg.gain.exponentialRampToValueAtTime(0.001, kTime + 0.18);
+        osc.connect(kg).connect(master); osc.start(kTime); osc.stop(kTime + 0.2);
+      }
+      cuts.forEach(ct => {
+        if (ct < 0.2 || ct >= totalDur - 0.3) return;
+        const cTime = t0 + ct;
+        [523.25, 659.25, 783.99].forEach(f => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.setValueAtTime(f, cTime);
+          g.gain.setValueAtTime(0.07, cTime); g.gain.exponentialRampToValueAtTime(0.001, cTime + 0.55);
+          o.connect(g).connect(master); o.start(cTime); o.stop(cTime + 0.6);
+        });
+      });
+    }
+
+    function drawCuratedEffect(ctx, W, H, st, dur, c, active) {
+      ctx.save();
+      const fx = active.effect || (active.type === "pain" ? "rain" : (active.type === "cta" ? "sparkles" : "neon_glare"));
+      if (fx === "rain") {
+        ctx.strokeStyle = "rgba(186, 230, 253, 0.32)";
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 22; i++) {
+          const rx = ((i * 97 + st * 140) % (W + 120)) - 60;
+          const ry = ((i * 173 + st * 920) % (H + 140)) - 70;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 28, ry + 88); ctx.stroke();
+        }
+      } else if (fx === "sparkles" || fx === "confetti") {
+        for (let i = 0; i < 14; i++) {
+          const px = ((i * 151) % (W - 120)) + 60 + Math.sin(st * 1.4 + i) * 18;
+          const py = H - ((st * 110 + i * 135) % H);
+          ctx.fillStyle = i % 2 ? c.auto_amber : c.neon_lime;
+          ctx.globalAlpha = 0.45 + 0.25 * Math.sin(st * 3 + i);
+          ctx.beginPath(); ctx.arc(px, py, 5 + (i % 4), 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (fx === "speed") {
+        ctx.strokeStyle = c.neon_lime; ctx.lineWidth = 3;
+        for (let i = 0; i < 10; i++) {
+          ctx.globalAlpha = 0.22;
+          const y = 320 + ((i * 140) % (H - 500)), x = W - ((st * 1400 + i * 260) % (W + 300));
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 170, y); ctx.stroke();
+        }
+      } else {
+        for (let i = 0; i < 6; i++) {
+          const gx = W * (0.2 + 0.6 * ((i * 0.37) % 1)) + Math.sin(st * 0.8 + i) * 35;
+          const gy = H * (0.35 + 0.45 * ((i * 0.53) % 1));
+          const rad = 110 + (i % 3) * 45;
+          const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, rad);
+          g.addColorStop(0, i % 2 ? "rgba(250,204,21,0.16)" : "rgba(132,204,22,0.16)");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function fitTextLines(ctx, text, maxW, startSize, minSize) {
+      const rawLines = String(text || "").split("\n").filter(Boolean);
+      for (let sz = startSize; sz >= minSize; sz -= 4) {
+        ctx.font = `900 ${sz}px 'Segoe UI', 'Noto Sans Tamil', sans-serif`;
+        const wrapped = [];
+        let allFit = true;
+        for (const raw of rawLines) {
+          if (ctx.measureText(raw).width <= maxW) { wrapped.push(raw); continue; }
+          const words = raw.split(/\s+/);
+          let cur = "";
+          for (const w of words) {
+            const test = cur ? `${cur} ${w}` : w;
+            if (ctx.measureText(test).width <= maxW) cur = test;
+            else {
+              if (cur) wrapped.push(cur);
+              cur = w;
+              if (ctx.measureText(cur).width > maxW) allFit = false;
+            }
+          }
+          if (cur) wrapped.push(cur);
+        }
+        if (allFit && wrapped.length <= 3) return { size: sz, lines: wrapped };
+      }
+      ctx.font = `900 ${minSize}px 'Segoe UI', 'Noto Sans Tamil', sans-serif`;
+      return { size: minSize, lines: rawLines };
+    }
+
+    function drawStageAtTime(ctx, W, H, t, timeline, totalDur) {
+      const c = STATE.config.colors;
+      let active = timeline[timeline.length - 1];
+      for (const s of timeline) { if (t >= s.start && t < s.end) { active = s; break; } }
+      const st = Math.max(0, t - active.start), dur = Math.max(0.8, active.end - active.start);
+      const prog = Math.min(1, st / 0.38), easeOut = 1 - Math.pow(1 - prog, 3);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      if (active.theme === "mint") { grad.addColorStop(0, c.mint_surface); grad.addColorStop(1, "#A7F3D0"); }
+      else if (active.theme === "emerald" || active.theme === "forest") { grad.addColorStop(0, c.forest_deep); grad.addColorStop(1, "#022C22"); }
+      else { grad.addColorStop(0, "#14261F"); grad.addColorStop(1, c.asphalt_dark); }
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      const refUrl = active.brollUrl || STATE.reference_images[STATE.activeRefIndex]?.url;
+      if (refUrl) {
+        let img = IMAGE_CACHE.get(refUrl);
+        if (!img) { img = new Image(); img.src = refUrl; IMAGE_CACHE.set(refUrl, img); }
+        if (img.complete && img.naturalWidth > 0) {
+          const kb = Math.min(1, st / dur), breathe = Math.sin(t * 2.1) * 0.012, zoom = 1.04 + kb * 0.09 + breathe, panX = (kb - 0.5) * 28;
+          ctx.drawImage(img, (W - W * zoom) / 2 + panX, (H - H * zoom) / 2, W * zoom, H * zoom);
+          const sc = ctx.createLinearGradient(0, 0, 0, H);
+          sc.addColorStop(0, "rgba(6,16,12,0.84)"); sc.addColorStop(0.34, "rgba(6,16,12,0.12)");
+          sc.addColorStop(0.72, "rgba(6,16,12,0.16)"); sc.addColorStop(1, "rgba(6,16,12,0.88)");
+          ctx.fillStyle = sc; ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      drawCuratedEffect(ctx, W, H, st, dur, c, active);
+
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(72, 96, W - 144, 8);
+      ctx.fillStyle = c.neon_lime; ctx.fillRect(72, 96, (W - 144) * Math.min(1, t / totalDur), 8);
+      ctx.fillStyle = "rgba(10,17,14,0.84)"; ctx.beginPath(); ctx.roundRect(72, 126, 360, 48, 24); ctx.fill();
+      ctx.strokeStyle = c.neon_lime; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#F8FAFC"; ctx.font = "bold 22px Consolas, monospace"; ctx.textAlign = "left";
+      ctx.fillText((STATE.config.brand_bug || `${STATE.config.brand || "NURA"} • EV`).slice(0, 24), 96, 158);
+
+      ctx.save(); ctx.globalAlpha = Math.min(1, prog * 1.25); ctx.translate(0, (1 - easeOut) * 22);
+      ctx.textAlign = "left";
+      ctx.fillStyle = c.auto_amber; ctx.font = "bold 26px Consolas, monospace";
+      ctx.fillText((active.kicker || "").toUpperCase().slice(0, 30), 72, 246);
+
+      ctx.shadowColor = "rgba(0,0,0,0.65)"; ctx.shadowBlur = 12;
+      const fitted = fitTextLines(ctx, active.headline || "", W - 144, 68, 38);
+      ctx.font = `900 ${fitted.size}px 'Segoe UI', 'Noto Sans Tamil', sans-serif`;
+      const lineH = Math.round(fitted.size * 1.18);
+      fitted.lines.forEach((ln, li) => {
+        ctx.fillStyle = li > 0 ? c.auto_amber : "#FFFFFF";
+        ctx.fillText(ln, 72, 260 + fitted.size + li * lineH);
+      });
+      ctx.shadowBlur = 0;
+
+      const badgeText = active.badge || active.subtext || "";
+      if (badgeText) {
+        const by = 275 + fitted.size + fitted.lines.length * lineH;
+        ctx.font = "bold 25px 'Segoe UI', 'Noto Sans Tamil', sans-serif";
+        const bw = Math.min(W - 144, ctx.measureText(badgeText).width + 64);
+        ctx.fillStyle = active.type === "cta" ? c.auto_amber : "rgba(10,17,14,0.82)";
+        ctx.beginPath(); ctx.roundRect(72, by, bw, 56, 28); ctx.fill();
+        ctx.fillStyle = active.type === "cta" ? "#0A110E" : "#ECFDF5";
+        ctx.fillText(badgeText, 104, by + 36);
+      }
+      ctx.restore();
+
+      if (STATE.config.show_captions && STATE.transcript.length) {
+        const lastEnd = STATE.transcript[STATE.transcript.length - 1]?.end || totalDur;
+        if (t <= lastEnd + 0.35) {
+          let wi = STATE.transcript.findIndex(w => t >= w.start && t <= w.end + 0.14);
+          if (wi === -1) wi = STATE.transcript.findLastIndex(w => w.start <= t);
+          if (wi >= 0) {
+            ctx.font = "900 38px 'Segoe UI', 'Noto Sans Tamil', sans-serif";
+            const maxPillW = W - 180;
+            const chunks = [];
+            let cur = [], curW = 0;
+            STATE.transcript.forEach((w, idx) => {
+              const ww = ctx.measureText(w.word).width + 26;
+              if (cur.length && (cur.length >= 4 || curW + ww + 10 > maxPillW)) { chunks.push(cur); cur = []; curW = 0; }
+              cur.push({ ...w, gi: idx, ww }); curW += ww + 10;
+            });
+            if (cur.length) chunks.push(cur);
+            const activeChunk = chunks.find(ch => ch.some(item => item.gi === wi)) || chunks[chunks.length - 1];
+            const widths = activeChunk.map(item => item.ww);
+            const totalW = widths.reduce((a, b) => a + b, 0) + (activeChunk.length - 1) * 10;
+            ctx.fillStyle = "rgba(10,17,14,0.90)";
+            ctx.beginPath(); ctx.roundRect(64, 1510, W - 128, 104, 26); ctx.fill();
+            ctx.strokeStyle = c.neon_lime; ctx.lineWidth = 3; ctx.stroke();
+            let cx = (W - totalW) / 2;
+            activeChunk.forEach((item, idx) => {
+              const isA = item.gi === wi;
+              if (isA) { ctx.fillStyle = "#15803D"; ctx.beginPath(); ctx.roundRect(cx, 1528, widths[idx], 66, 14); ctx.fill(); }
+              ctx.fillStyle = isA ? "#FFFFFF" : "#CBD5E1"; ctx.textAlign = "center";
+              ctx.fillText(item.word, cx + widths[idx] / 2, 1574);
+              cx += widths[idx] + 10;
+            });
+          }
+        } else {
+          ctx.fillStyle = c.auto_amber; ctx.beginPath(); ctx.roundRect(96, 1520, W - 192, 86, 43); ctx.fill();
+          ctx.fillStyle = "#0A110E"; ctx.font = "900 34px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(`${(STATE.config.brand || "NURA MOBILITY").toUpperCase()} • ZERO CANCELLATION`, W / 2, 1575);
+        }
+      }
+    }
+
+    function buildTimeline() {
+      const scenes = STATE.config.scenes || [];
+      const rawTotal = scenes.reduce((a, s) => a + Math.max(0.8, Number(s.duration) || 3), 0) || 1;
+      const target = Math.max(8, (STATE.voiceoverDuration || 0) + 0.9);
+      const scale = target / rawTotal;
+      let cur = 0;
+      return scenes.map((s, idx) => {
+        const d = (idx === scenes.length - 1) ? Math.max(1.0, target - cur) : Math.max(1.2, (Number(s.duration) || 3) * scale);
+        const e = { ...s, start: cur, end: cur + d };
+        cur += d;
+        return e;
+      });
+    }
+    function stopLivePreview() {
+      if (liveAnimId) cancelAnimationFrame(liveAnimId); liveAnimId = null;
+      if (liveAudioEl) { liveAudioEl.pause(); liveAudioEl = null; }
+      if (liveAudioCtx) { liveAudioCtx.close().catch(() => {}); liveAudioCtx = null; }
+      document.getElementById("live-btn").textContent = "▶ Play Hybrid Stage Preview";
+    }
+    async function preloadTimelineImages(tl) {
+      const urls = new Set(tl.map(s => s.brollUrl).filter(Boolean));
+      const ref = STATE.reference_images[STATE.activeRefIndex]?.url;
+      if (ref) urls.add(ref);
+      await Promise.all([...urls].map(u => preloadImage(u)));
+    }
+    async function toggleLivePreview() {
+      if (liveAnimId) { stopLivePreview(); return; }
+      const v = document.getElementById("preview-video"), c = document.getElementById("stage-canvas");
+      v.pause(); v.style.display = "none"; c.style.display = "block"; c.width = 720; c.height = 1280;
+      const tl = buildTimeline(), totalDur = tl[tl.length - 1]?.end || 20, ctx = c.getContext("2d");
+      await preloadTimelineImages(tl);
+      document.getElementById("preview-label").textContent = "Hybrid Stage Preview";
+      document.getElementById("live-btn").textContent = "■ Stop Preview";
+      liveAudioEl = new Audio(STATE.voiceoverUrl); liveAudioEl.play().catch(() => {});
+      try { liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); scheduleBeatAndSfx(liveAudioCtx, liveAudioCtx.destination, totalDur, tl.map(s => s.start)); } catch {}
+      const t0 = performance.now();
+      function frame(now) {
+        const el = (now - t0) / 1000;
+        if (el >= totalDur) { stopLivePreview(); return; }
+        ctx.save(); ctx.scale(720 / 1080, 1280 / 1920);
+        drawStageAtTime(ctx, 1080, 1920, el, tl, totalDur);
+        ctx.restore();
+        liveAnimId = requestAnimationFrame(frame);
+      }
+      liveAnimId = requestAnimationFrame(frame);
+    }
+
+    async function renderBrowserReel() {
+      stopLivePreview();
+      const btn = document.getElementById("render-btn"); btn.disabled = true;
+      try {
+        const [rw, rh] = document.getElementById("out-res").value.split("x").map(Number);
+        const outName = (document.getElementById("out-name").value.trim() || "custom_reel").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const c = document.getElementById("stage-canvas"); c.width = rw; c.height = rh;
+        document.getElementById("preview-video").style.display = "none"; c.style.display = "block";
+        const tl = buildTimeline(), totalDur = tl[tl.length - 1]?.end || 20, ctx = c.getContext("2d");
+        await preloadTimelineImages(tl);
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)(), dest = audioCtx.createMediaStreamDestination();
+        let voSource = null;
+        try {
+          const voRes = await fetch(STATE.voiceoverUrl);
+          const voBuf = await audioCtx.decodeAudioData(await voRes.arrayBuffer());
+          voSource = audioCtx.createBufferSource(); voSource.buffer = voBuf; voSource.connect(dest);
+        } catch {}
+        scheduleBeatAndSfx(audioCtx, dest, totalDur, tl.map(s => s.start));
+        const stream = c.captureStream(30); dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+        const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus") ? "video/webm;codecs=vp9,opus" : "video/webm", videoBitsPerSecond: 4_000_000 });
+        const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+        const done = new Promise(r => { rec.onstop = r; });
+        rec.start(250); if (voSource) voSource.start();
+        const startMs = performance.now();
+        await new Promise(resolve => {
+          const iv = setInterval(() => {
+            const el = (performance.now() - startMs) / 1000, pct = Math.min(99, Math.round((el / totalDur) * 100));
+            setJob(`Recording 9:16 Reel (${el.toFixed(1)}s / ${totalDur.toFixed(1)}s)`, `${pct}%`, pct);
+            ctx.save(); ctx.scale(rw / 1080, rh / 1920);
+            drawStageAtTime(ctx, 1080, 1920, Math.min(el, totalDur), tl, totalDur);
+            ctx.restore();
+            if (el >= totalDur) { clearInterval(iv); if (rec.state !== "inactive") rec.stop(); resolve(); }
+          }, 33);
+        });
+        await done; audioCtx.close().catch(() => {});
+        const blob = new Blob(chunks, { type: "video/webm" }), url = URL.createObjectURL(blob), fname = `${outName}_${Date.now().toString().slice(-4)}.webm`;
+        STATE.exports.unshift({ name: fname, url, width: rw, height: rh, duration: totalDur, size: blob.size });
+        renderAll(); playVideoInPhone(url, fname);
+        appendLog(`✓ Exported ${fname} (${totalDur.toFixed(1)}s, ${(blob.size / 1e6).toFixed(2)} MB)`);
+        setJob(`Exported ${fname}!`, "100%", 100);
+      } finally { btn.disabled = false; }
+    }
+
+    function newProjectPrompt() {
+      if (!confirm("Reset studio back to Gaja Anna Elephant Demo?")) return;
+      localStorage.removeItem("vrs_studio_config_v2");
+      STATE.config = JSON.parse(JSON.stringify(DEFAULT_STATE.config));
+      STATE.lastOmniInteractionId = null;
+      renderAll();
+      playVideoInPhone("./media/elephant_nura_reel.mp4", "elephant_nura_reel.mp4");
+    }
+
+    (async function init() {
+      loadSaved();
+      try {
+        const r = await fetch("./media/voiceover.json");
+        if (r.ok) {
+          const d = await r.json();
+          STATE.transcript = (d.segments || []).flatMap(s => (s.words || []).map(w => ({ word: w.word.trim(), start: Number(w.start.toFixed(2)), end: Number(w.end.toFixed(2)) })));
+        }
+      } catch {}
+      renderAll();
+      [["ref-drop", uploadRefImages], ["vo-drop", uploadVoiceover]].forEach(([id, fn]) => {
+        const el = document.getElementById(id);
+        el.addEventListener("dragover", e => { e.preventDefault(); el.classList.add("drag"); });
+        el.addEventListener("dragleave", () => el.classList.remove("drag"));
+        el.addEventListener("drop", e => { e.preventDefault(); el.classList.remove("drag"); if (e.dataTransfer.files.length) fn(e.dataTransfer.files); });
+      });
+    })();
+  </script>
+</body>
+</html>

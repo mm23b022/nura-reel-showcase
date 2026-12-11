@@ -1,0 +1,666 @@
+{
+  "text": "Vanakkam Chennai! Tired of auto cancellations in the rain? Hop in with Gaja Anna on Nura Electric Auto! Zero haggling, dual dashcams, and smooth silent rides. Office, school, or home - I will drop you safe and on time. Download Nura Mobility, and ride happy today.",
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0.0,
+      "end": 6.92,
+      "text": " When a kum-chine, tired of auto cancellations in the rain, hop in with Vazaana on Nura",
+      "tokens": [
+        50363,
+        1649,
+        257,
+        479,
+        388,
+        12,
+        354,
+        500,
+        11,
+        10032,
+        286,
+        8295,
+        22040,
+        602,
+        287,
+        262,
+        6290,
+        11,
+        1725,
+        287,
+        351,
+        569,
+        7056,
+        2271,
+        319,
+        399,
+        5330,
+        50713
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4025924785717114,
+      "compression_ratio": 1.4065934065934067,
+      "no_speech_prob": 0.044996075332164764,
+      "words": [
+        {
+          "word": " Vanakkam",
+          "start": 0.0,
+          "end": 0.3,
+          "probability": 0.1577879637479782
+        },
+        {
+          "word": " kum",
+          "start": 0.42,
+          "end": 0.64,
+          "probability": 0.525852307677269
+        },
+        {
+          "word": "-chine,",
+          "start": 0.64,
+          "end": 0.86,
+          "probability": 0.5350877741972605
+        },
+        {
+          "word": " tired",
+          "start": 1.4,
+          "end": 2.14,
+          "probability": 0.9677762389183044
+        },
+        {
+          "word": " of",
+          "start": 2.14,
+          "end": 2.42,
+          "probability": 0.9965457320213318
+        },
+        {
+          "word": " auto",
+          "start": 2.42,
+          "end": 2.64,
+          "probability": 0.8950861692428589
+        },
+        {
+          "word": " cancellations",
+          "start": 2.64,
+          "end": 3.52,
+          "probability": 0.8664264976978302
+        },
+        {
+          "word": " in",
+          "start": 3.52,
+          "end": 3.74,
+          "probability": 0.995495080947876
+        },
+        {
+          "word": " the",
+          "start": 3.74,
+          "end": 3.84,
+          "probability": 0.9975119829177856
+        },
+        {
+          "word": " rain,",
+          "start": 3.84,
+          "end": 4.04,
+          "probability": 0.9944546818733215
+        },
+        {
+          "word": " hop",
+          "start": 4.92,
+          "end": 5.1,
+          "probability": 0.8503368496894836
+        },
+        {
+          "word": " in",
+          "start": 5.1,
+          "end": 5.36,
+          "probability": 0.9475681781768799
+        },
+        {
+          "word": " with",
+          "start": 5.36,
+          "end": 5.56,
+          "probability": 0.9677378535270691
+        },
+        {
+          "word": " Gaja Anna",
+          "start": 5.56,
+          "end": 6.28,
+          "probability": 0.30126986900965375
+        },
+        {
+          "word": " on",
+          "start": 6.28,
+          "end": 6.64,
+          "probability": 0.8911482095718384
+        },
+        {
+          "word": " Nura",
+          "start": 6.64,
+          "end": 6.92,
+          "probability": 0.7601457834243774
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 6.92,
+      "end": 14.38,
+      "text": " Electric Auto, zero-haddling dual dash cams and smooth silent rides, office, school or",
+      "tokens": [
+        50713,
+        13944,
+        11160,
+        11,
+        6632,
+        12,
+        71,
+        2860,
+        1359,
+        10668,
+        14470,
+        269,
+        4105,
+        290,
+        7209,
+        10574,
+        17445,
+        11,
+        2607,
+        11,
+        1524,
+        393,
+        51085
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4025924785717114,
+      "compression_ratio": 1.4065934065934067,
+      "no_speech_prob": 0.044996075332164764,
+      "words": [
+        {
+          "word": " Electric",
+          "start": 6.92,
+          "end": 7.32,
+          "probability": 0.6365299224853516
+        },
+        {
+          "word": " Auto,",
+          "start": 7.32,
+          "end": 7.66,
+          "probability": 0.8117111921310425
+        },
+        {
+          "word": " zero",
+          "start": 8.72,
+          "end": 8.9,
+          "probability": 0.5932984948158264
+        },
+        {
+          "word": " haggling,",
+          "start": 8.9,
+          "end": 9.36,
+          "probability": 0.8041078746318817
+        },
+        {
+          "word": " dual",
+          "start": 9.36,
+          "end": 9.82,
+          "probability": 0.7999207973480225
+        },
+        {
+          "word": " dash",
+          "start": 9.82,
+          "end": 10.18,
+          "probability": 0.951322615146637
+        },
+        {
+          "word": " cams",
+          "start": 10.18,
+          "end": 10.48,
+          "probability": 0.8219033181667328
+        },
+        {
+          "word": " and",
+          "start": 10.48,
+          "end": 11.0,
+          "probability": 0.8429116606712341
+        },
+        {
+          "word": " smooth",
+          "start": 11.0,
+          "end": 11.28,
+          "probability": 0.9951552152633667
+        },
+        {
+          "word": " silent",
+          "start": 11.28,
+          "end": 11.62,
+          "probability": 0.9596356749534607
+        },
+        {
+          "word": " rides,",
+          "start": 11.62,
+          "end": 12.06,
+          "probability": 0.9766557812690735
+        },
+        {
+          "word": " office,",
+          "start": 13.02,
+          "end": 13.26,
+          "probability": 0.7331651449203491
+        },
+        {
+          "word": " school",
+          "start": 13.62,
+          "end": 13.82,
+          "probability": 0.993130624294281
+        },
+        {
+          "word": " or",
+          "start": 13.82,
+          "end": 14.38,
+          "probability": 0.7245474457740784
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "seek": 0,
+      "start": 14.38,
+      "end": 20.4,
+      "text": " home, I'll drop you safe and on time, download Nura Mobility and ride happy today.",
+      "tokens": [
+        51085,
+        1363,
+        11,
+        314,
+        1183,
+        4268,
+        345,
+        3338,
+        290,
+        319,
+        640,
+        11,
+        4321,
+        399,
+        5330,
+        34505,
+        290,
+        6594,
+        3772,
+        1909,
+        13,
+        51389
+      ],
+      "temperature": 0.0,
+      "avg_logprob": -0.4025924785717114,
+      "compression_ratio": 1.4065934065934067,
+      "no_speech_prob": 0.044996075332164764,
+      "words": [
+        {
+          "word": " home,",
+          "start": 14.38,
+          "end": 14.64,
+          "probability": 0.9973541498184204
+        },
+        {
+          "word": " I'll",
+          "start": 14.98,
+          "end": 15.16,
+          "probability": 0.9535712897777557
+        },
+        {
+          "word": " drop",
+          "start": 15.16,
+          "end": 15.36,
+          "probability": 0.9948935508728027
+        },
+        {
+          "word": " you",
+          "start": 15.36,
+          "end": 15.56,
+          "probability": 0.9956766963005066
+        },
+        {
+          "word": " safe",
+          "start": 15.56,
+          "end": 15.84,
+          "probability": 0.9949004054069519
+        },
+        {
+          "word": " and",
+          "start": 15.84,
+          "end": 16.24,
+          "probability": 0.9851952195167542
+        },
+        {
+          "word": " on",
+          "start": 16.24,
+          "end": 16.44,
+          "probability": 0.9842379689216614
+        },
+        {
+          "word": " time,",
+          "start": 16.44,
+          "end": 16.74,
+          "probability": 0.9643250703811646
+        },
+        {
+          "word": " download",
+          "start": 17.68,
+          "end": 17.88,
+          "probability": 0.8571219444274902
+        },
+        {
+          "word": " Nura",
+          "start": 17.88,
+          "end": 18.42,
+          "probability": 0.9568011164665222
+        },
+        {
+          "word": " Mobility",
+          "start": 18.42,
+          "end": 18.74,
+          "probability": 0.7744370102882385
+        },
+        {
+          "word": " and",
+          "start": 18.74,
+          "end": 19.42,
+          "probability": 0.9633166790008545
+        },
+        {
+          "word": " ride",
+          "start": 19.42,
+          "end": 19.64,
+          "probability": 0.7314384579658508
+        },
+        {
+          "word": " happy",
+          "start": 19.64,
+          "end": 19.96,
+          "probability": 0.8129199743270874
+        },
+        {
+          "word": " today.",
+          "start": 19.96,
+          "end": 20.4,
+          "probability": 0.9876675605773926
+        }
+      ]
+    }
+  ],
+  "language": "en",
+  "words": [
+    {
+      "word": " Vanakkam",
+      "start": 0.0,
+      "end": 0.3,
+      "probability": 0.1577879637479782
+    },
+    {
+      "word": " kum",
+      "start": 0.42,
+      "end": 0.64,
+      "probability": 0.525852307677269
+    },
+    {
+      "word": "-chine,",
+      "start": 0.64,
+      "end": 0.86,
+      "probability": 0.5350877741972605
+    },
+    {
+      "word": " tired",
+      "start": 1.4,
+      "end": 2.14,
+      "probability": 0.9677762389183044
+    },
+    {
+      "word": " of",
+      "start": 2.14,
+      "end": 2.42,
+      "probability": 0.9965457320213318
+    },
+    {
+      "word": " auto",
+      "start": 2.42,
+      "end": 2.64,
+      "probability": 0.8950861692428589
+    },
+    {
+      "word": " cancellations",
+      "start": 2.64,
+      "end": 3.52,
+      "probability": 0.8664264976978302
+    },
+    {
+      "word": " in",
+      "start": 3.52,
+      "end": 3.74,
+      "probability": 0.995495080947876
+    },
+    {
+      "word": " the",
+      "start": 3.74,
+      "end": 3.84,
+      "probability": 0.9975119829177856
+    },
+    {
+      "word": " rain,",
+      "start": 3.84,
+      "end": 4.04,
+      "probability": 0.9944546818733215
+    },
+    {
+      "word": " hop",
+      "start": 4.92,
+      "end": 5.1,
+      "probability": 0.8503368496894836
+    },
+    {
+      "word": " in",
+      "start": 5.1,
+      "end": 5.36,
+      "probability": 0.9475681781768799
+    },
+    {
+      "word": " with",
+      "start": 5.36,
+      "end": 5.56,
+      "probability": 0.9677378535270691
+    },
+    {
+      "word": " Gaja Anna",
+      "start": 5.56,
+      "end": 6.28,
+      "probability": 0.30126986900965375
+    },
+    {
+      "word": " on",
+      "start": 6.28,
+      "end": 6.64,
+      "probability": 0.8911482095718384
+    },
+    {
+      "word": " Nura",
+      "start": 6.64,
+      "end": 6.92,
+      "probability": 0.7601457834243774
+    },
+    {
+      "word": " Electric",
+      "start": 6.92,
+      "end": 7.32,
+      "probability": 0.6365299224853516
+    },
+    {
+      "word": " Auto,",
+      "start": 7.32,
+      "end": 7.66,
+      "probability": 0.8117111921310425
+    },
+    {
+      "word": " zero",
+      "start": 8.72,
+      "end": 8.9,
+      "probability": 0.5932984948158264
+    },
+    {
+      "word": " haggling,",
+      "start": 8.9,
+      "end": 9.36,
+      "probability": 0.8041078746318817
+    },
+    {
+      "word": " dual",
+      "start": 9.36,
+      "end": 9.82,
+      "probability": 0.7999207973480225
+    },
+    {
+      "word": " dash",
+      "start": 9.82,
+      "end": 10.18,
+      "probability": 0.951322615146637
+    },
+    {
+      "word": " cams",
+      "start": 10.18,
+      "end": 10.48,
+      "probability": 0.8219033181667328
+    },
+    {
+      "word": " and",
+      "start": 10.48,
+      "end": 11.0,
+      "probability": 0.8429116606712341
+    },
+    {
+      "word": " smooth",
+      "start": 11.0,
+      "end": 11.28,
+      "probability": 0.9951552152633667
+    },
+    {
+      "word": " silent",
+      "start": 11.28,
+      "end": 11.62,
+      "probability": 0.9596356749534607
+    },
+    {
+      "word": " rides,",
+      "start": 11.62,
+      "end": 12.06,
+      "probability": 0.9766557812690735
+    },
+    {
+      "word": " office,",
+      "start": 13.02,
+      "end": 13.26,
+      "probability": 0.7331651449203491
+    },
+    {
+      "word": " school",
+      "start": 13.62,
+      "end": 13.82,
+      "probability": 0.993130624294281
+    },
+    {
+      "word": " or",
+      "start": 13.82,
+      "end": 14.38,
+      "probability": 0.7245474457740784
+    },
+    {
+      "word": " home,",
+      "start": 14.38,
+      "end": 14.64,
+      "probability": 0.9973541498184204
+    },
+    {
+      "word": " I'll",
+      "start": 14.98,
+      "end": 15.16,
+      "probability": 0.9535712897777557
+    },
+    {
+      "word": " drop",
+      "start": 15.16,
+      "end": 15.36,
+      "probability": 0.9948935508728027
+    },
+    {
+      "word": " you",
+      "start": 15.36,
+      "end": 15.56,
+      "probability": 0.9956766963005066
+    },
+    {
+      "word": " safe",
+      "start": 15.56,
+      "end": 15.84,
+      "probability": 0.9949004054069519
+    },
+    {
+      "word": " and",
+      "start": 15.84,
+      "end": 16.24,
+      "probability": 0.9851952195167542
+    },
+    {
+      "word": " on",
+      "start": 16.24,
+      "end": 16.44,
+      "probability": 0.9842379689216614
+    },
+    {
+      "word": " time,",
+      "start": 16.44,
+      "end": 16.74,
+      "probability": 0.9643250703811646
+    },
+    {
+      "word": " download",
+      "start": 17.68,
+      "end": 17.88,
+      "probability": 0.8571219444274902
+    },
+    {
+      "word": " Nura",
+      "start": 17.88,
+      "end": 18.42,
+      "probability": 0.9568011164665222
+    },
+    {
+      "word": " Mobility",
+      "start": 18.42,
+      "end": 18.74,
+      "probability": 0.7744370102882385
+    },
+    {
+      "word": " and",
+      "start": 18.74,
+      "end": 19.42,
+      "probability": 0.9633166790008545
+    },
+    {
+      "word": " ride",
+      "start": 19.42,
+      "end": 19.64,
+      "probability": 0.7314384579658508
+    },
+    {
+      "word": " happy",
+      "start": 19.64,
+      "end": 19.96,
+      "probability": 0.8129199743270874
+    },
+    {
+      "word": " today.",
+      "start": 19.96,
+      "end": 20.4,
+      "probability": 0.9876675605773926
+    }
+  ]
+}

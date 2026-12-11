@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/voiceover.py": {
+      "maxDuration": 60
+    },
+    "api/ai.mjs": {
+      "maxDuration": 60
+    }
+  }
+}
